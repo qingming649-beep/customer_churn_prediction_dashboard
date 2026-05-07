@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>客户流失风险分析看板</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>客户流失风险分析看板</h1>
+            <div class="filter-section">
+                <div class="filter-group">
+                    <label for="time-period">时间周期：</label>
+                    <select id="time-period">
+                        <option value="7">近7天</option>
+                        <option value="30">近30天</option>
+                        <option value="90">近90天</option>
+                        <option value="180">近180天</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="risk-level">风险等级：</label>
+                    <select id="risk-level">
+                        <option value="all">全部</option>
+                        <option value="high">高风险</option>
+                        <option value="medium">中风险</option>
+                        <option value="low">低风险</option>
+                    </select>
+                </div>
+                <button id="apply-filter">应用筛选</button>
+            </div>
+        </header>
+
+        <main>
+            <section class="summary-cards">
+                <div class="card">
+                    <h3>总客户数</h3>
+                    <p id="total-customers">0</p>
+                </div>
+                <div class="card">
+                    <h3>高风险客户</h3>
+                    <p id="high-risk-customers">0</p>
+                </div>
+                <div class="card">
+                    <h3>平均风险评分</h3>
+                    <p id="avg-risk-score">0</p>
+                </div>
+                <div class="card">
+                    <h3>流失率</h3>
+                    <p id="churn-rate">0%</p>
+                </div>
+            </section>
+
+            <section class="charts-section">
+                <div class="chart-container">
+                    <h2>客户分层分布</h2>
+                    <canvas id="customer-segmentation-chart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h2>流失风险评分分布</h2>
+                    <canvas id="risk-score-distribution-chart"></canvas>
+                </div>
+            </section>
+
+            <section class="trend-section">
+                <h2>风险趋势变化</h2>
+                <canvas id="risk-trend-chart"></canvas>
+            </section>
+
+            <section class="risk-reasons-section">
+                <h2>主要风险原因分析</h2>
+                <div class="risk-reasons-container">
+                    <div class="chart-container">
+                        <canvas id="risk-reasons-chart"></canvas>
+                    </div>
+                    <div class="risk-reasons-list">
+                        <h3>风险原因详情</h3>
+                        <ul id="risk-reasons-list">
+                            <li>加载中...</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section class="customer-table-section">
+                <h2>高风险客户列表</h2>
+                <table id="high-risk-customers-table">
+                    <thead>
+                        <tr>
+                            <th>客户ID</th>
+                            <th>风险评分</th>
+                            <th>风险等级</th>
+                            <th>主要风险原因</th>
+                            <th>最近活跃时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="6">加载中...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- 验证/调试区域 - 固定测试客户 -->
+            <section class="validation-section" style="margin-top: 30px; padding: 20px; background-color: #fff9e6; border: 2px solid #f39c12; border-radius: 8px;">
+                <h2 style="color: #e67e22; margin-bottom: 15px;">🔍 评分验证区域（固定测试客户）</h2>
+                <p style="font-size: 14px; color: #666; margin-bottom: 15px;">
+                    此区域用于验证风险评分计算的正确性。包含3个固定测试客户，展示详细的计算过程。
+                    可以切换时间窗口，观察窗口相关指标的变化。
+                </p>
+                
+                <!-- 时间窗口选择器 -->
+                <div style="margin-bottom: 20px; padding: 15px; background-color: #fff; border-radius: 6px;">
+                    <h3 style="font-size: 16px; margin-bottom: 10px;">选择时间窗口进行验证：</h3>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button class="validation-time-btn" data-days="7" style="padding: 8px 16px; background-color: #3498db; color: #fff; border: none; border-radius: 4px; cursor: pointer;">
+                            近7天
+                        </button>
+                        <button class="validation-time-btn" data-days="30" style="padding: 8px 16px; background-color: #3498db; color: #fff; border: none; border-radius: 4px; cursor: pointer;">
+                            近30天
+                        </button>
+                        <button class="validation-time-btn" data-days="90" style="padding: 8px 16px; background-color: #3498db; color: #fff; border: none; border-radius: 4px; cursor: pointer;">
+                            近90天
+                        </button>
+                        <button class="validation-time-btn" data-days="180" style="padding: 8px 16px; background-color: #3498db; color: #fff; border: none; border-radius: 4px; cursor: pointer;">
+                            近180天
+                        </button>
+                    </div>
+                    <p id="validation-current-time" style="margin-top: 10px; font-size: 14px; color: #666;">
+                        当前验证时间窗口：<strong>近30天</strong>
+                    </p>
+                </div>
+
+                <!-- 测试客户容器 -->
+                <div id="validation-customers-container">
+                    <!-- 测试客户将通过JavaScript动态填充 -->
+                </div>
+
+                <!-- 模型说明摘要 -->
+                <div style="margin-top: 20px; padding: 15px; background-color: #fff; border-radius: 6px;">
+                    <h3 style="font-size: 16px; margin-bottom: 10px;">📊 评分模型说明（快速参考）</h3>
+                    <div style="font-size: 13px; color: #555; line-height: 1.6;">
+                        <p><strong>风险因素及权重：</strong></p>
+                        <ul style="margin-left: 20px; margin-bottom: 10px;">
+                            <li>登录频率（25%）：每周登录不足1次=90分，1-3次=60分，3-5次=30分，5次以上=10分</li>
+                            <li>最近活跃时间（30%）：超过30天=100分，14-30天=80分，7-14天=50分，3-7天=20分，3天内=0分</li>
+                            <li>订单金额（20%）：不足100元=70分，100-500元=40分，500-2000元=20分，2000元以上=10分</li>
+                            <li>投诉次数（15%）：3次及以上=100分，2次=70分，1次=40分，0次=0分</li>
+                            <li>客服标签（10%）：2个以上高风险标签=90分，1个高风险标签=60分，其他=10分</li>
+                        </ul>
+                        <p><strong>风险等级：</strong>高风险≥70分，中风险40-69分，低风险≤39分</p>
+                        <p><strong>窗口相关指标：</strong>登录次数、订单金额会随时间窗口变化；最近活跃时间、投诉次数、客服标签不随窗口变化。</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="customer-detail-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>客户详情</h2>
+            <div id="customer-details"></div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="risk-model.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
